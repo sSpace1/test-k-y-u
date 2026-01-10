@@ -1,23 +1,197 @@
-<!-- ...existing code... -->
 <!DOCTYPE html>
-<html lang="en">
+<html lang="vi">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Thư mời kỉ yếu</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, #f5f3ee, #e9e5db);
+      font-family: "Segoe UI", sans-serif;
+      padding: 20px; /* Tạo khoảng cách lề an toàn trên điện thoại */
+    }
+
+    .card {
+      width: 100%;
+      max-width: 380px;
+      background: white;
+      padding: 24px;
+      border-radius: 20px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+      animation: slideUp 0.5s ease-out; /* Hiệu ứng trượt lên nhẹ nhàng */
+    }
+
+    h1 {
+      text-align: center;
+      margin-bottom: 8px;
+      font-weight: 600;
+      color: #333;
+    }
+
+    .desc {
+      text-align: center;
+      font-size: 14px;
+      color: #666;
+      margin-bottom: 20px;
+    }
+
+    label {
+      font-size: 14px;
+      color: #444;
+      margin-bottom: 6px;
+      display: block;
+    }
+
+    input {
+      width: 100%;
+      padding: 14px;
+      margin-bottom: 16px;
+      border-radius: 12px;
+      border: 1px solid #ccc;
+      font-size: 16px; /* Cỡ chữ 16px giúp iPhone không bị zoom khi nhập liệu */
+    }
+
+    input:focus {
+      outline: none;
+      border-color: #7a7a55;
+    }
+
+    button {
+      width: 100%;
+      padding: 14px;
+      font-size: 16px;
+      border-radius: 14px;
+      border: none;
+      background: #7a7a55;
+      color: white;
+      cursor: pointer;
+      transition: transform 0.1s; /* Hiệu ứng nhấn nút */
+    }
+
+    button:active {
+      transform: scale(0.98); /* Thu nhỏ nhẹ khi chạm vào */
+    }
+
+    .note {
+      margin-top: 12px;
+      font-size: 12px;
+      color: #888;
+      text-align: center;
+    }
+
+    /* --- Style cho Giai đoạn 2 (Thư mời) --- */
+    .hidden {
+      display: none !important;
+    }
+
+    #step-2 {
+      width: 100%;
+      max-width: 420px; /* Giới hạn chiều rộng giống tấm thiệp */
+      min-height: 80vh; /* Chiều cao vừa vặn trên điện thoại */
+      /* Thay link ảnh background của bạn vào đây */
+      background-image: url('anhnen.png'); 
+      background-size: contain; /* Quan trọng: Hiển thị toàn bộ ảnh, không bị cắt */
+      background-repeat: no-repeat;
+      background-position: center;
+      background-color: #fff; /* Màu nền lót nếu ảnh không khít */
+      border-radius: 20px; /* Bo góc lại cho đẹp */
+      padding: 40px 20px;
+      color: #fff;
+      text-align: center;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.2); /* Đổ bóng tạo chiều sâu */
+      position: relative; /* Quay về dạng thẻ nổi giữa màn hình */
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      animation: fadeIn 0.8s ease-out;
+    }
+
+    .invite-content {
+      position: relative;
+      z-index: 1;
+    }
+
+    /* Định nghĩa các hiệu ứng chuyển động */
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; } to { opacity: 1; }
+    }
+  </style>
 </head>
+
 <body>
-    <button id="getButton" type="button">Get value</button>
-    <input id="nameInput"
-           type="text"
-           name="getButton"
-           required
-           minlength="4"
-           maxlength="50"
-           size="10" />
 
-    <p id="output"></p>
+  <!-- GIAI ĐOẠN 1: FORM NHẬP LIỆU -->
+  <div class="card" id="step-1">
+    <h1>Thư mời kỉ yếu</h1>
+    <div class="desc">
+      Vui lòng nhập thông tin để tiếp tục
+    </div>
 
-    <script src="script.js"></script>
+    <label>Họ và tên</label>
+    <input type="text" id="name" placeholder="Ví dụ: Nguyễn Văn A">
+
+    <label>Ngày sinh</label>
+    <input type="date" id="dob">
+
+    <button onclick="sendData()">Tiếp tục</button>
+
+    <div class="note">
+      Thông tin chỉ dùng cho mục đích xác nhận thư mời
+    </div>
+  </div>
+
+  <!-- GIAI ĐOẠN 2: THƯ MỜI (Ban đầu ẩn đi) -->
+  <div id="step-2" class="hidden">
+    <div class="invite-content">
+    </div>
+  </div>
+
+<script>
+    function sendData() {
+      const name = document.getElementById("name").value;
+      const dob  = document.getElementById("dob").value;
+
+      if (!name || !dob) {
+        alert("Vui lòng nhập đầy đủ thông tin!");
+        return;
+      }
+
+      // Thay URL bên dưới bằng URL Web App mới của bạn
+      fetch("https://script.google.com/macros/s/AKfycbwxk0kZB92yUIa50iEkJhOWT6CR4vNVzs2LQSrBKab7q7hKni5o8AxYxD6XaBQrbHa3iA/exec", {
+        method: "POST",
+        // Dùng text/plain để tránh lỗi CORS preflight của Google
+        headers: {
+          "Content-Type": "text/plain;charset=utf-8",
+        },
+        body: JSON.stringify({
+          name: name,
+          dob: dob
+        })
+      })
+      .then(res => res.json()) // Đọc phản hồi JSON từ server
+      .then(data => {
+        // 1. Ẩn form nhập liệu
+        document.getElementById("step-1").classList.add("hidden");
+        
+        // 3. Hiện thư mời
+        document.getElementById("step-2").classList.remove("hidden");
+      })
+      .catch(err => alert("Lỗi gửi dữ liệu"));
+    }
+  </script>
 </body>
 </html>
